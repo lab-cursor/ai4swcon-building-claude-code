@@ -20,7 +20,7 @@ This lab is part of **2110508 Artificial Intelligence and Tools for Software Con
 
 Course rules that apply to this lab:
 
-- **Individual work:** assignments are individual unless stated otherwise. You may discuss general concepts, but do not share, copy or publicly post solutions.
+- **Individual work:** assignments are individual unless stated otherwise. You may discuss general concepts, but do not share, copy or publicly post solutions. Submitting your own fork as described below is fine.
 - **Using AI:** you may use AI tools if you disclose how you used them. Review and test the code, and be able to explain it.
 
 See the course syllabus for the full policies.
@@ -31,17 +31,26 @@ You need Python 3.9 or newer. There are no Python packages to install. To check 
 
 **On Windows**, use PowerShell for all commands in this lab, and type `python` wherever you see `python3`.
 
-1. Follow the instructions in **[OMP setup guide](https://docs.google.com/document/d/19zc8dmwwQxGrRPYbtlwZHOHY7vP_Bjqw_ArqzRI80i0/edit?usp=sharing)** to install OMP and connect it to the model. Read the overview, then complete the steps in the Mac or Windows tab. You do not need the game exercise in that document.
+1. Fork this repository first. Click **Fork** at the top right of the [repository page](https://github.com/lab-cursor/ai4swcon-building-claude-code), then clone your fork, replacing `YOUR_USERNAME` with your GitHub username:
+
+   ```
+   git clone https://github.com/YOUR_USERNAME/ai4swcon-building-claude-code.git
+   cd ai4swcon-building-claude-code
+   ```
+
+   Do all your work in this folder.
+
+2. Follow the instructions in **[OMP setup guide](https://docs.google.com/document/d/19zc8dmwwQxGrRPYbtlwZHOHY7vP_Bjqw_ArqzRI80i0/edit?usp=sharing)** to install OMP and connect it to the model. Read the overview, then complete the steps in the Mac or Windows tab. You do not need the game exercise in that document.
 
    Your `AUTH_TOKEN` is personal. Never put it in this repository.
 
-2. Connect to the university network or VPN, then check that OMP can reach the model:
+3. Connect to the university network or VPN, then check that OMP can reach the model:
 
    ```
    omp -p --model my-gateway/gemini-3.8-flash "Say hi"
    ```
 
-3. Choose the model for the lab. Do this again whenever you open a new terminal. On Mac:
+4. Choose the model for the lab. Do this again whenever you open a new terminal. On Mac:
 
    ```
    export OMP_MODEL="my-gateway/gemini-3.8-flash"
@@ -113,7 +122,17 @@ Your code does not have to look like the solution. There is more than one correc
 
 ## Submission
 
-In the `answer.md` file, add your own explanation of how your version of Claude Code works. It can be only 1 paragraph.
+1. In the `answer.md` file, add your own explanation of how your version of Claude Code works. It can be only 1 paragraph.
+2. Commit your code and `answer.md`, then push them to your fork:
+
+   ```
+   git add coding_agent_omp.py answer.md
+   git commit -m "Complete the lab"
+   git push
+   ```
+
+3. Open your fork on GitHub and check that your latest code and answer are there.
+4. Submit the URL of your fork to MyCourseVille. It looks like `https://github.com/YOUR_USERNAME/ai4swcon-building-claude-code`.
 
 ## Extensions
 
