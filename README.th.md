@@ -42,7 +42,7 @@ LLM ไม่ได้แตะต้องไฟล์ของนิสิต�
    cd ai4swcon-building-claude-code
    ```
 
-3. เนื่องจาก Claude Pro subscription ไม่รวมสิทธิ์การใช้งาน API นิสิตจึงใช้ Claude Model กับแบบฝึกหัดนี้ไม่ได้ นิสิตจะใช้บริการของ Gemini ที่จุฬาฯ จัดให้ ผ่าน Oh My Pi (OMP) แทน เริ่มจากติดตั้ง OMP ซึ่งใช้ส่งข้อความไปยังโมเดล Gemini ที่นิสิตเลือก โดยทำตาม [คู่มือติดตั้ง OMP](https://docs.google.com/document/d/19zc8dmwwQxGrRPYbtlwZHOHY7vP_Bjqw_ArqzRI80i0/edit?usp=sharing) ให้อ่านภาพรวมก่อน แล้วทำตามแท็บ Mac หรือ Windows ให้ครบ (ให้นิสิตข้ามแบบฝึกหัดสร้างเกมไป)
+3. เนื่องจาก Claude Pro subscription ไม่รวมสิทธิ์การใช้งาน API นิสิตจึงใช้ Claude Model กับแบบฝึกหัดนี้ไม่ได้ นิสิตจะใช้บริการของ Gemini ที่จุฬาฯ จัดให้ ผ่าน Oh My Pi (OMP) แทน นิสิตไม่จำเป็นต้องสมัครสมาชิกบริการ AI ใด ๆ สำหรับแบบฝึกหัดนี้ เริ่มจากติดตั้ง OMP ซึ่งใช้ส่งข้อความไปยังโมเดล Gemini ที่นิสิตเลือก โดยทำตาม [คู่มือติดตั้ง OMP](https://docs.google.com/document/d/19zc8dmwwQxGrRPYbtlwZHOHY7vP_Bjqw_ArqzRI80i0/edit?usp=sharing) ให้อ่านภาพรวมก่อน แล้วทำตามแท็บ Mac หรือ Windows ให้ครบ (ให้นิสิตข้ามแบบฝึกหัดสร้างเกมไป)
 
    `AUTH_TOKEN` เป็นข้อมูลส่วนตัวของนิสิต ห้ามใส่ไว้ใน repository นี้
 

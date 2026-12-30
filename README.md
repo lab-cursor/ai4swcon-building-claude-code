@@ -47,7 +47,7 @@ see `python3`.
    cd ai4swcon-building-claude-code
    ```
 
-3. Since Claude Pro subscription does not include API access, we cannot use it for this exercise. We will rely on the Gemini service provided by Chula via Oh My Pi (OMP). Start by installing OMP (Oh My Pi), which sends your messages to your selected Gemini model. Follow the
+3. Since Claude Pro subscription does not include API access, we cannot use it for this exercise. We will rely on the Gemini service provided by Chula via Oh My Pi (OMP). You do not need any AI subscription for this exercise. Start by installing OMP (Oh My Pi), which sends your messages to your selected Gemini model. Follow the
    [OMP setup guide](https://docs.google.com/document/d/19zc8dmwwQxGrRPYbtlwZHOHY7vP_Bjqw_ArqzRI80i0/edit?usp=sharing):
    read the overview, then complete the Mac or Windows tab. Skip the game
    exercise.
