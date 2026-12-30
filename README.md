@@ -85,6 +85,19 @@ Ask: `What is in hello.py?` The agent should call `read_file` and then answer. P
 
 Give the agent the ability to change files. In the practice folder, ask: `Fix the typo in hello.py`. Then open the file and check that it was fixed.
 
+## If you get stuck
+
+Try each TODO yourself first. Reread the hints, print the values you are working with, and ask your instructor or a classmate about the general idea.
+
+If you really cannot continue, you can look at the complete program in [`solution/coding_agent_omp.py`](solution/coding_agent_omp.py). To learn the most from it:
+
+1. Look only at the TODO you are stuck on.
+2. Close the file and write the code yourself.
+3. Make sure you can explain what each line does.
+4. When you submit, say which TODOs you used the solution for.
+
+Your code does not have to look like the solution. There is more than one correct way to write it.
+
 ## Questions
 
 1. The LLM has no memory between calls. How does it know what happened earlier?
