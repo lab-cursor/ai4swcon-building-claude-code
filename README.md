@@ -27,7 +27,9 @@ See the course syllabus for the full policies.
 
 ## Setup
 
-You need Python 3.9 or newer. There are no Python packages to install.
+You need Python 3.9 or newer. There are no Python packages to install. To check your version, run `python3 --version` on Mac or `python --version` on Windows.
+
+**On Windows**, use PowerShell for all commands in this lab, and type `python` wherever you see `python3`.
 
 1. Follow the instructions in **[OMP setup guide](https://docs.google.com/document/d/19zc8dmwwQxGrRPYbtlwZHOHY7vP_Bjqw_ArqzRI80i0/edit?usp=sharing)** to install OMP and connect it to the model. Read the overview, then complete the steps in the Mac or Windows tab. You do not need the game exercise in that document.
 
@@ -70,13 +72,24 @@ You should see `[('read_file', {'filename': 'hello.py'})]`, then `[]` twice.
 
 ### TODO 2: the agent loop
 
-Write the inner loop in `run_coding_agent_loop`. The agent edits files without asking, so always run it in a practice folder:
+Write the inner loop in `run_coding_agent_loop`. The agent edits files without asking, so always run it in a practice folder.
+
+On Mac:
 
 ```
 mkdir practice
 cd practice
 echo "pritn('hi')" > hello.py
 python3 ../coding_agent_omp.py
+```
+
+In Windows PowerShell:
+
+```
+mkdir practice
+cd practice
+Set-Content -Encoding ascii hello.py "pritn('hi')"
+python ../coding_agent_omp.py
 ```
 
 Ask: `What is in hello.py?` The agent should call `read_file` and then answer. Press Ctrl+C at the `You:` prompt to quit.
@@ -98,12 +111,9 @@ If you really cannot continue, you can look at the complete program in [`solutio
 
 Your code does not have to look like the solution. There is more than one correct way to write it.
 
-## Questions
+## Submission
 
-1. The LLM has no memory between calls. How does it know what happened earlier?
-2. How does the LLM find out which tools exist? What happens if you change a tool's docstring?
-3. What stops the inner loop? Could it run forever?
-4. What could go wrong with an agent that edits files without asking?
+In the `answer.md` file, add your own explanation of how your version of Claude Code works. It can be only 1 paragraph.
 
 ## Extensions
 
@@ -117,6 +127,8 @@ Your code does not have to look like the solution. There is more than one correc
 |---|---|
 | `OMP error 502` with `403` in the message | Connect to the university network or VPN and try again. |
 | `omp` is not found | Open a new terminal. If that fails, repeat the install steps in the OMP setup guide. |
+| Windows: `python` is not found, or it opens the Microsoft Store | Install Python from [python.org](https://www.python.org/downloads/), tick "Add python.exe to PATH", and open a new PowerShell window. |
+| Windows: `UnicodeDecodeError` when the agent reads `hello.py` | The file was saved in the wrong encoding. Create it again with the `Set-Content` command in TODO 2. |
 | `NotImplementedError: TODO ...` | You have reached a part you have not written yet. |
 
 ## Credit

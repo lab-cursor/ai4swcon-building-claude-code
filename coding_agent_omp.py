@@ -36,7 +36,7 @@ def read_file_tool(filename: str) -> Dict[str, Any]:
     """
     full_path = resolve_abs_path(filename)
     print(full_path)
-    with open(str(full_path), "r") as f:
+    with open(str(full_path), "r", encoding="utf-8") as f:
         content = f.read()
     return {
         "file_path": str(full_path),
