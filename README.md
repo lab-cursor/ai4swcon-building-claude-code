@@ -1,74 +1,89 @@
-# ai4swcon-building-claude-code
-An exercise to understand the minimal version of Claude Code (or any coding agent) using OMP (Oh My Pi).
+# Building a mini Claude Code
 
+**English** | [ภาษาไทย](README.th.md)
 
-A coding agent is an LLM, a few tools and a loop. The LLM never touches your files. It replies with text such as `tool: read_file({"filename": "hello.py"})`, your Python code runs the tool, and the result goes back to the LLM. This repeats until the LLM answers without asking for a tool.
+In this lab, you build a small version of Claude Code in Python. When you
+finish, you can ask it to read files and fix code, and it will do so.
 
-In this lab you will write the parts that make this work. OMP is used only to send messages to the model.
+A coding agent is an LLM, a few tools and a loop:
 
-## Course
+1. You type a request, such as `What is in hello.py?`
+2. The LLM replies with text that asks for a tool:
+   `tool: read_file({"filename": "hello.py"})`
+3. Your Python code runs the tool and sends the result back to the LLM.
+4. Steps 2 and 3 repeat until the LLM answers without asking for a tool.
 
-This lab is part of **2110508 Artificial Intelligence and Tools for Software Construction** (ปัญญาประดิษฐ์และเครื่องมือเพื่อการสร้างซอฟต์แวร์).
+The LLM never touches your files. Only your code does.
 
-| | |
-|---|---|
-| Semester | Second semester, academic year 2569 (2026) |
-| Department | Computer Engineering, Faculty of Engineering, Chulalongkorn University |
-| Instructor | Dr. Chaiyong Ragkhitwetsagul |
-| Related topic | Week 1: AI for software construction (how LLMs generate code, CLI agents) |
-| Learning outcome | CLO1: Explain concepts of AI tools and techniques for software construction |
+Most of the program is already written. You complete three parts of
+`coding_agent_omp.py`:
 
-Course rules that apply to this lab:
+| TODO | What you write | What it does |
+|---|---|---|
+| 1 | `extract_tool_invocations` | Finds the tool calls in the LLM's reply |
+| 2 | The loop in `run_coding_agent_loop` | Runs the tools and sends the results back |
+| 3 | `edit_file_tool` | Lets the agent change files |
 
-- **Individual work:** assignments are individual unless stated otherwise. You may discuss general concepts, but do not share, copy or publicly post solutions. Submitting your own fork as described below is fine.
-- **Using AI:** you may use AI tools if you disclose how you used them. Review and test the code, and be able to explain it.
+You hand in `coding_agent_omp.py` and an explanation in `answer.md`. Your grade
+is based on the explanation (see [Grading](#grading)).
 
-See the course syllabus for the full policies.
+## Step 1: Get ready
 
-## Setup
+You need Python 3.9 or newer. There are no Python packages to install.
 
-You need Python 3.9 or newer. There are no Python packages to install. To check your version, run `python3 --version` on Mac or `python --version` on Windows.
+**On Windows**, use PowerShell for all commands, and type `python` wherever you
+see `python3`.
 
-**On Windows**, use PowerShell for all commands in this lab, and type `python` wherever you see `python3`.
+1. Check your Python version:
 
-1. Fork this repository first. Click **Fork** at the top right of the [repository page](https://github.com/lab-cursor/ai4swcon-building-claude-code), then clone your fork, replacing `YOUR_USERNAME` with your GitHub username:
+   ```
+   python3 --version
+   ```
+
+2. Fork this repository on GitHub. Then clone your fork:
 
    ```
    git clone https://github.com/YOUR_USERNAME/ai4swcon-building-claude-code.git
    cd ai4swcon-building-claude-code
    ```
 
-   Do all your work in this folder.
-
-2. Follow the instructions in **[OMP setup guide](https://docs.google.com/document/d/19zc8dmwwQxGrRPYbtlwZHOHY7vP_Bjqw_ArqzRI80i0/edit?usp=sharing)** to install OMP and connect it to the model. Read the overview, then complete the steps in the Mac or Windows tab. You do not need the game exercise in that document.
+3. Since Claude Pro subscription does not include API access, we cannot use it for this exercise. We will rely on the Gemini service provided by Chula via Oh My Pi (OMP). Start by installing OMP (Oh My Pi), which sends your messages to your selected Gemini model. Follow the
+   [OMP setup guide](https://docs.google.com/document/d/19zc8dmwwQxGrRPYbtlwZHOHY7vP_Bjqw_ArqzRI80i0/edit?usp=sharing):
+   read the overview, then complete the Mac or Windows tab. Skip the game
+   exercise.
 
    Your `AUTH_TOKEN` is personal. Never put it in this repository.
 
-3. Connect to the university network or VPN, then check that OMP can reach the model:
+4. OMP using Chula's Gemini model only works inside Chula's network. So, connect to the university network or VPN ([https://www.it.chula.ac.th/service/cunet-vpn-service/](https://www.it.chula.ac.th/service/cunet-vpn-service/)). Then check that OMP can reach the
+   model:
 
    ```
    omp -p --model my-gateway/gemini-3.8-flash "Say hi"
    ```
 
-4. Choose the model for the lab. Do this again whenever you open a new terminal. On Mac:
+   You should see a short reply. If not, see [Troubleshooting](#troubleshooting).
+
+5. Choose the model for the lab. **Do this again whenever you open a new
+   terminal.**
+
+   Mac:
 
    ```
    export OMP_MODEL="my-gateway/gemini-3.8-flash"
    ```
 
-   In Windows PowerShell:
+   Windows:
 
    ```
    $env:OMP_MODEL = "my-gateway/gemini-3.8-flash"
    ```
 
-## Exercise
+## Step 2: Find the tool calls (TODO 1)
 
-Open `coding_agent_omp.py` and read it from top to bottom. Then complete the three TODOs in this order. Each one has step-by-step hints in the code.
+Open `coding_agent_omp.py` and read it from top to bottom. Then complete
+`extract_tool_invocations`. Each TODO has step-by-step hints in the code.
 
-### TODO 1: `extract_tool_invocations`
-
-Find the tool calls in the LLM's reply. To check your work, start `python3` in this folder and enter:
+To check your work, start `python3` in the repository folder and enter:
 
 ```python
 from coding_agent_omp import extract_tool_invocations
@@ -77,53 +92,65 @@ extract_tool_invocations('Hello!')
 extract_tool_invocations('tool: read_file(oops')
 ```
 
-You should see `[('read_file', {'filename': 'hello.py'})]`, then `[]` twice.
-
-### TODO 2: the agent loop
-
-Write the inner loop in `run_coding_agent_loop`. The agent edits files without asking, so always run it in a practice folder.
-
-On Mac:
+You should see:
 
 ```
-mkdir practice
-cd practice
-echo "pritn('hi')" > hello.py
-python3 ../coding_agent_omp.py
+[('read_file', {'filename': 'hello.py'})]
+[]
+[]
 ```
 
-In Windows PowerShell:
+Type `exit()` to leave Python. If you change your code, start Python again
+before you repeat the check.
 
-```
-mkdir practice
-cd practice
-Set-Content -Encoding ascii hello.py "pritn('hi')"
-python ../coding_agent_omp.py
-```
+## Step 3: Write the agent loop (TODO 2)
 
-Ask: `What is in hello.py?` The agent should call `read_file` and then answer. Press Ctrl+C at the `You:` prompt to quit.
+1. Complete the inner loop in `run_coding_agent_loop`.
+2. Create a practice folder containing a file with a typo. The agent edits files
+   without asking, so **always run it in this folder**.
 
-### TODO 3: `edit_file_tool`
+   Mac:
 
-Give the agent the ability to change files. In the practice folder, ask: `Fix the typo in hello.py`. Then open the file and check that it was fixed.
+   ```
+   mkdir practice
+   cd practice
+   echo "pritn('hi')" > hello.py
+   ```
 
-## If you get stuck
+   Windows:
 
-Try each TODO yourself first. Reread the hints, print the values you are working with, and ask your instructor or a classmate about the general idea.
+   ```
+   mkdir practice
+   cd practice
+   Set-Content -Encoding ascii hello.py "pritn('hi')"
+   ```
 
-If you really cannot continue, you can look at the complete program in [`solution/coding_agent_omp.py`](solution/coding_agent_omp.py). To learn the most from it:
+3. Start your agent from the practice folder:
 
-1. Look only at the TODO you are stuck on.
-2. Close the file and write the code yourself.
-3. Make sure you can explain what each line does.
-4. When you submit, say which TODOs you used the solution for.
+   ```
+   python3 ../coding_agent_omp.py
+   ```
 
-Your code does not have to look like the solution. There is more than one correct way to write it.
+4. At the `You:` prompt, ask: `What is in hello.py?`
 
-## Submission
+The agent should call `read_file` and then answer. Press Ctrl+C at the `You:`
+prompt to quit.
 
-1. In the `answer.md` file, add your own explanation of how your version of Claude Code works. It can be only 1 paragraph.
-2. Commit your code and `answer.md`, then push them to your fork:
+## Step 4: Let the agent edit files (TODO 3)
+
+1. Complete `edit_file_tool`.
+2. Start your agent again from the practice folder.
+3. Ask: `Fix the typo in hello.py`
+4. Open `hello.py`. It should now say `print('hi')`.
+
+You have built a working coding agent.
+
+## Step 5: Submit
+
+1. Fill in `answer.md`. Explain in your own words how your version of Claude
+   Code works. One paragraph is enough if it is detailed. Also say what help you
+   used.
+2. Go back to the repository folder with `cd ..`, then commit and push:
 
    ```
    git add coding_agent_omp.py answer.md
@@ -131,14 +158,35 @@ Your code does not have to look like the solution. There is more than one correc
    git push
    ```
 
-3. Open your fork on GitHub and check that your latest code and answer are there.
-4. Submit the URL of your fork to MyCourseVille. It looks like `https://github.com/YOUR_USERNAME/ai4swcon-building-claude-code`.
+3. Open your fork on GitHub and check that your code and answer are there.
+4. Submit the URL of your fork to MyCourseVille. It looks like
+   `https://github.com/YOUR_USERNAME/ai4swcon-building-claude-code`.
 
-## Extensions
+## Grading
 
-- Ask the agent to read a file that does not exist. The program crashes. Send the error back to the LLM as a `tool_result` instead, and see how it reacts.
-- Ask the user for approval before `edit_file` changes a file.
-- Add a `run_command` tool that asks for approval before running a command.
+The lab is worth 10 points, based on the quality of your answer in `answer.md`.
+
+| Your answer | Points |
+|---|---:|
+| Good and detailed | 10 |
+| Short, without a detailed explanation | 5 |
+| No answer | 0 |
+
+## If you get stuck
+
+Try each TODO yourself first. Reread the hints, print the values you are working
+with, and ask your instructor or a classmate about the general idea.
+
+If you really cannot continue, look at the
+[solution](solution/coding_agent_omp.py):
+
+1. Look only at the TODO you are stuck on.
+2. Close the file and write the code yourself.
+3. Make sure you can explain what each line does.
+4. In `answer.md`, say which TODOs you used the solution for.
+
+Your code does not have to look like the solution. There is more than one
+correct way to write it.
 
 ## Troubleshooting
 
@@ -146,10 +194,38 @@ Your code does not have to look like the solution. There is more than one correc
 |---|---|
 | `OMP error 502` with `403` in the message | Connect to the university network or VPN and try again. |
 | `omp` is not found | Open a new terminal. If that fails, repeat the install steps in the OMP setup guide. |
-| Windows: `python` is not found, or it opens the Microsoft Store | Install Python from [python.org](https://www.python.org/downloads/), tick "Add python.exe to PATH", and open a new PowerShell window. |
-| Windows: `UnicodeDecodeError` when the agent reads `hello.py` | The file was saved in the wrong encoding. Create it again with the `Set-Content` command in TODO 2. |
 | `NotImplementedError: TODO ...` | You have reached a part you have not written yet. |
+| Windows: `python` is not found, or it opens the Microsoft Store | Install Python from [python.org](https://www.python.org/downloads/), tick "Add python.exe to PATH", and open a new PowerShell window. |
+| Windows: `UnicodeDecodeError` when the agent reads `hello.py` | The file was saved in the wrong encoding. Create it again with the `Set-Content` command in Step 3. |
 
-## Credit
+## Want to do more?
 
-Adapted from the week 1 example of [The Modern Software Developer](https://themodernsoftware.dev/).
+These are optional.
+
+- Ask the agent to read a file that does not exist. The program crashes. Send
+  the error back to the LLM as a `tool_result` instead, and see how it reacts.
+- Ask the user for approval before `edit_file` changes a file.
+- Add a `run_command` tool that asks for approval before running a command.
+
+## Rules
+
+- **Work alone.** You may discuss general concepts, but do not share, copy or
+  publicly post solutions. Submitting your own fork is fine.
+- **You may use AI, but say how.** Review and test the code it gives you. You
+  must be able to explain it.
+
+See the course syllabus for the full policies.
+
+## About this lab
+
+| | |
+|---|---|
+| Course | 2110508 Artificial Intelligence and Tools for Software Construction (ปัญญาประดิษฐ์และเครื่องมือเพื่อการสร้างซอฟต์แวร์) |
+| Semester | Second semester, academic year 2569 (2026) |
+| Department | Computer Engineering, Faculty of Engineering, Chulalongkorn University |
+| Instructor | Dr. Chaiyong Ragkhitwetsagul |
+| Related topic | Week 1: AI for software construction (how LLMs generate code, CLI agents) |
+| Learning outcome | CLO1: Explain concepts of AI tools and techniques for software construction |
+
+Adapted from the week 1 example of
+[The Modern Software Developer](https://themodernsoftware.dev/).

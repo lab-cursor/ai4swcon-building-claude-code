@@ -6,7 +6,7 @@
 
 ## How my version of Claude Code works
 
-<!-- Explain it in your own words. One paragraph is enough. -->
+<!-- Explain it in your own words. One paragraph is enough if it is detailed. -->
 
 ## Help I used
 
