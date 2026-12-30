@@ -1,0 +1,7 @@
+# Secrets
+key.txt
+.env
+
+# Lab scratch files
+practice/
+__pycache__/
