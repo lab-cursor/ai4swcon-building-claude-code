@@ -2,9 +2,9 @@
 An exercise to understand the minimal version of Claude Code (or any coding agent) using OMP (Oh My Pi).
 
 
-A coding agent is an LLM, a few tools and a loop. The LLM never touches your files. It replies with text such as `tool: read_file({"filename": "hello.py"})`, your Python code runs the tool, and the result goes back to the LLM. This repeats until the LLM answers without asking for a tool.
+A coding agent is an LLM, a few tools, and a loop. The LLM never touches your files. It replies with text such as `tool: read_file({"filename": "hello.py"})`, your Python code runs the tool, and the result goes back to the LLM. This repeats until the LLM answers without asking for a tool.
 
-In this lab you will write the parts that make this work. OMP is used only to send messages to the model.
+In this lab, you will write the parts that make this work. OMP is used only to send messages to the model. Chula has an AI service that allows you to use OMP with underlying Gemini models so you don't need to have any AI subscription for this exercise.
 
 ## Course
 
@@ -21,13 +21,13 @@ This lab is part of **2110508 Artificial Intelligence and Tools for Software Con
 Course rules that apply to this lab:
 
 - **Individual work:** assignments are individual unless stated otherwise. You may discuss general concepts, but do not share, copy or publicly post solutions. Submitting your own fork as described below is fine.
-- **Using AI:** you may use AI tools if you disclose how you used them. Review and test the code, and be able to explain it.
+- **Using AI:** You may use AI tools if you disclose how you used them. Review and test the code, and be able to explain it.
 
 See the course syllabus for the full policies.
 
 ## Setup
 
-You need Python 3.9 or newer. There are no Python packages to install. To check your version, run `python3 --version` on Mac or `python --version` on Windows.
+You need Python 3.9 or newer. No Python packages need to be installed. To check your version, run `python3 --version` on Mac or `python --version` on Windows.
 
 **On Windows**, use PowerShell for all commands in this lab, and type `python` wherever you see `python3`.
 
