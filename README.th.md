@@ -65,7 +65,7 @@ LLM ไม่ได้แตะต้องไฟล์ของนิสิต�
 2. โมเดลนี้ใช้ได้เฉพาะในเครือข่ายของจุฬาฯ เท่านั้น ให้เชื่อมต่อเครือข่ายหรือ [VPN](https://www.it.chula.ac.th/service/cunet-vpn-service/) ของมหาวิทยาลัย แล้วตรวจว่า OMP ติดต่อกับโมเดลได้:
 
    ```
-   omp -p --model my-gateway/gemini-3.8-flash "Say hi"
+   omp -p --model gemini-4-argon "Say hi"
    ```
 
    ควรเห็นคำตอบสั้น ๆ ถ้าไม่เห็น ให้ดู[การแก้ปัญหา](#การแก้ปัญหา)
@@ -76,14 +76,14 @@ LLM ไม่ได้แตะต้องไฟล์ของนิสิต�
 
    ```
    export LLM_PROVIDER="omp"
-   export OMP_MODEL="my-gateway/gemini-3.8-flash"
+   export OMP_MODEL="gemini-4-argon"
    ```
 
    Windows:
 
    ```
    $env:LLM_PROVIDER = "omp"
-   $env:OMP_MODEL = "my-gateway/gemini-3.8-flash"
+   $env:OMP_MODEL = "gemini-4-argon"
    ```
 
 ### ตัวเลือก B: OpenAI API key
@@ -206,7 +206,39 @@ Agent ควรเรียก `read_file` แล้วจึงตอบ ถ้
 
 นิสิตสร้าง coding agent ที่ใช้งานได้จริงสำเร็จแล้ว
 
-## ขั้นที่ 5: ส่งงาน
+## ขั้นที่ 5: สร้างเกมด้วย agent ของนิสิต
+
+ถึงเวลาใช้ agent ที่นิสิตสร้างขึ้นมาเขียนโปรแกรมใหม่ นั่นคือเกมทายตัวเลข
+
+1. เปิด agent ใหม่จากโฟลเดอร์ `practice`
+2. คัดลอก prompt นี้ไปวางเมื่อเห็น `You:`
+
+   ```
+   I want to create a game. It's a number guessing game. A number between 1 and 100 is randomly chosen. Then, let the user guess. After each guess, the program tells the user whether the guess is correct (stop), too low (continue), or too high (continue). Show me the plan to write this program in Python.
+   ```
+
+3. อ่านแผนที่ agent เสนอ ถ้าต้องการให้ต่างจากนี้ ให้บอก agent ว่าต้องแก้อะไร การขอดูแผนก่อนช่วยให้เห็นข้อผิดพลาดก่อนที่จะเริ่มเขียนโค้ด
+4. เมื่อพอใจกับแผนแล้ว ให้สั่ง agent เขียนโปรแกรม:
+
+   ```
+   The plan looks good. Write the program in guess.py
+   ```
+
+   Agent ควรเรียก `edit_file` เพื่อสร้างไฟล์ `guess.py` ถ้า agent แค่แสดงโค้ดให้ดู ให้สั่งให้บันทึกโค้ดลงใน `guess.py`
+
+5. Agent ของนิสิตไม่มี tool สำหรับรันโปรแกรม นิสิตจึงต้องทดสอบเกมเอง กด Ctrl+C เพื่อออกจาก agent แล้วลองเล่น:
+
+   ```
+   python3 guess.py
+   ```
+
+   ตรวจว่าเกมบอกเมื่อทายต่ำไปหรือสูงไป และหยุดเมื่อทายถูก
+
+6. ถ้ามีอะไรผิด หรืออยากเพิ่มความสามารถ ให้เปิด agent ใหม่แล้วสั่งให้แก้ Agent จำสิ่งที่คุยกันในครั้งก่อนไม่ได้ จึงต้องระบุชื่อไฟล์ด้วย เช่น `Read guess.py and make it show the number of guesses at the end.`
+
+ไม่ต้องส่งเกมนี้ Git จะไม่นำโฟลเดอร์ `practice` ขึ้นไปด้วย
+
+## ขั้นที่ 6: ส่งงาน
 
 1. เขียน `answer.md` ให้ครบ โดยอธิบายด้วยคำพูดของตัวเองว่า Claude Code ฉบับของนิสิตทำงานอย่างไร เขียนเพียงย่อหน้าเดียวก็พอ ถ้าอธิบายละเอียด และบอกด้วยว่าใช้ตัวช่วยอะไรบ้าง
 2. กลับไปที่โฟลเดอร์ของ repository ด้วยคำสั่ง `cd ..` จากนั้น commit และ push:

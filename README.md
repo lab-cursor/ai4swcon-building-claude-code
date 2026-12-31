@@ -79,7 +79,7 @@ messages to a Gemini model provided by Chula.
    check that OMP can reach the model:
 
    ```
-   omp -p --model my-gateway/gemini-3.8-flash "Say hi"
+   omp -p --model gemini-4-argon "Say hi"
    ```
 
    You should see a short reply. If not, see [Troubleshooting](#troubleshooting).
@@ -90,14 +90,14 @@ messages to a Gemini model provided by Chula.
 
    ```
    export LLM_PROVIDER="omp"
-   export OMP_MODEL="my-gateway/gemini-3.8-flash"
+   export OMP_MODEL="gemini-4-argon"
    ```
 
    Windows:
 
    ```
    $env:LLM_PROVIDER = "omp"
-   $env:OMP_MODEL = "my-gateway/gemini-3.8-flash"
+   $env:OMP_MODEL = "gemini-4-argon"
    ```
 
 ### Option B: OpenAI API key
@@ -234,7 +234,49 @@ prompt to quit.
 
 You have built a working coding agent.
 
-## Step 5: Submit
+## Step 5: Create a game with your agent
+
+Now use the agent you built to write a new program: a number guessing game.
+
+1. Start your agent again from the practice folder.
+2. Copy this prompt and paste it at the `You:` prompt:
+
+   ```
+   I want to create a game. It's a number guessing game. A number between 1 and 100 is randomly chosen. Then, let the user guess. After each guess, the program tells the user whether the guess is correct (stop), too low (continue), or too high (continue). Show me the plan to write this program in Python.
+   ```
+
+3. Read the plan. If you want something different, tell the agent what to change.
+   Asking for a plan first lets you catch mistakes before any code is written.
+4. When you are happy with the plan, ask the agent to write the program:
+
+   ```
+   The plan looks good. Write the program in guess.py
+   ```
+
+   The agent should call `edit_file` to create `guess.py`. If it only shows you
+   the code, ask it to save the code in `guess.py`.
+
+5. Your agent has no tool to run programs, so you test the game yourself. Press
+   Ctrl+C to quit the agent, then play:
+
+   ```
+   python3 guess.py
+   ```
+
+   Check that the game says when a guess is too low or too high, and that it
+   stops when you guess correctly.
+
+6. If something is wrong, or you want to add a feature, start your agent again
+   and ask for the change. The agent does not remember earlier sessions, so name
+   the file. For example:
+
+   ```
+   Read guess.py and make it show the number of guesses at the end.
+   ```
+
+You do not hand in the game. Git ignores the `practice` folder.
+
+## Step 6: Submit
 
 1. Fill in `answer.md`. Explain in your own words how your version of Claude
    Code works. One paragraph is enough if it is detailed. Also say what help you
