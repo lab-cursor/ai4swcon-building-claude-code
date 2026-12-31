@@ -24,8 +24,10 @@ Most of the program is already written. You complete three parts of
 | 2 | The loop in `run_coding_agent_loop` | Runs the tools and sends the results back |
 | 3 | `edit_file_tool` | Lets the agent change files |
 
-You hand in `coding_agent.py` and an explanation in `answer.md`. Your grade
-is based on the explanation (see [Grading](#grading)).
+You then use your agent to create a small game, `guess.py`.
+
+You hand in `coding_agent.py`, `guess.py` and an explanation in `answer.md`. Your
+grade is based on the explanation and the game (see [Grading](#grading)).
 
 ## Step 1: Get ready
 
@@ -266,42 +268,92 @@ Now use the agent you built to write a new program: a number guessing game.
    Check that the game says when a guess is too low or too high, and that it
    stops when you guess correctly.
 
-6. If something is wrong, or you want to add a feature, start your agent again
-   and ask for the change. The agent does not remember earlier sessions, so name
-   the file. For example:
+6. If something is wrong, start your agent again, tell it to read `guess.py`, and
+   describe the problem.
+
+You hand in this game after you add one more feature in Step 6.
+
+## Step 6: Add a feature with your agent
+
+Real projects change after the first version. Use your agent to add a feature to
+your game: it asks for the player's name and displays it.
+
+1. Start your agent again from the practice folder. It does not remember your
+   earlier sessions, so the prompt must tell it which file to read.
+2. Paste this prompt at the `You:` prompt:
 
    ```
-   Read guess.py and make it show the number of guesses at the end.
+   Read guess.py. Then change it to ask for the player's name at the start, and show the name in the message when the player wins.
    ```
 
-You do not hand in the game. Git ignores the `practice` folder.
+   The agent should call `read_file` first, then `edit_file` to change only the
+   parts that need it.
 
-## Step 6: Submit
+3. Press Ctrl+C to quit the agent, then play the game again:
+
+   ```
+   python3 guess.py
+   ```
+
+   Check that the game asks for your name, shows it when you win, and still
+   works as it did before.
+
+4. If something is wrong, start your agent again and ask it to fix the problem.
+
+Before you submit, check your game against the list in [Grading](#grading).
+
+## Step 7: Submit
 
 1. Fill in `answer.md`. Explain in your own words how your version of Claude
    Code works. One paragraph is enough if it is detailed. Also say what help you
    used.
-2. Go back to the repository folder with `cd ..`, then commit and push:
+2. Go back to the repository folder and copy your game into it. Git ignores the
+   `practice` folder, so a game left there is not submitted:
 
    ```
-   git add coding_agent.py answer.md
+   cd ..
+   cp practice/guess.py guess.py
+   ```
+
+   If you change the game later, copy it again.
+
+3. Commit and push:
+
+   ```
+   git add coding_agent.py guess.py answer.md
    git commit -m "Complete the lab"
    git push
    ```
 
-3. Open your fork on GitHub and check that your code and answer are there.
-4. Submit the URL of your fork to MyCourseVille. It looks like
+4. Open your fork on GitHub and check that `coding_agent.py`, `guess.py` and
+   `answer.md` are there.
+5. Submit the URL of your fork to MyCourseVille. It looks like
    `https://github.com/YOUR_USERNAME/ai4swcon-building-claude-code`.
 
 ## Grading
 
-The lab is worth 10 points, based on the quality of your answer in `answer.md`.
+The lab is worth 10 points: 5 for your answer and 5 for your game.
 
-| Your answer | Points |
+| Your answer in `answer.md` | Points |
 |---|---:|
-| Good and detailed | 10 |
-| Short, without a detailed explanation | 5 |
+| Good and detailed | 5 |
+| Short, without a detailed explanation | 2.5 |
 | No answer | 0 |
+
+| Your game in `guess.py` | Points |
+|---|---:|
+| Works and does everything in the list below | 5 |
+| Runs, but something in the list is missing or wrong | 2.5 |
+| Missing, or does not run | 0 |
+
+Your game must run with `python3 guess.py` and do all of the following:
+
+- Ask for the player's name at the start.
+- Choose a random number between 1 and 100.
+- Let the player guess, and say whether each guess is too low, too high or
+  correct.
+- Continue after a wrong guess, and stop after the correct one.
+- Show the player's name when the player wins.
 
 ## If you get stuck
 
