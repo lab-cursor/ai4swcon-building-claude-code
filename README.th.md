@@ -1,8 +1,8 @@
-# สร้าง Claude Code ฉบับย่อ
+# สร้าง Claude Code แบบง่ายไว้ใช้เอง
 
 [English](README.md) | **ภาษาไทย**
 
-ในแล็บนี้ นิสิตจะสร้าง Claude Code ฉบับย่อด้วย Python เมื่อทำเสร็จแล้ว นิสิตจะสั่งให้มันอ่านไฟล์และแก้โค้ดให้ได้จริง
+ในแล็บนี้ นิสิตจะสร้าง Claude Code ฉบับมินิด้วย Python เมื่อทำเสร็จแล้ว นิสิตจะสั่งให้มันอ่านไฟล์ แก้โค้ด และเขียนโปรแกรมให้จริง
 
 Coding agent ประกอบด้วย LLM เครื่องมือ (tool) ไม่กี่อย่าง และลูป (loop) โดยทำงานดังนี้:
 
@@ -13,7 +13,7 @@ Coding agent ประกอบด้วย LLM เครื่องมือ (
 
 LLM ไม่ได้แตะต้องไฟล์ของนิสิตโดยตรง มีแต่โค้ดของนิสิตเท่านั้นที่ทำ
 
-โปรแกรมส่วนใหญ่เขียนไว้ให้แล้ว นิสิตต้องเติม 3 ส่วนใน `coding_agent_omp.py`:
+โปรแกรมส่วนใหญ่เขียนไว้ให้แล้ว นิสิตต้องเติม 3 ส่วนใน `coding_agent.py`:
 
 | TODO | ส่วนที่ต้องเขียน | หน้าที่ |
 |---|---|---|
@@ -21,7 +21,9 @@ LLM ไม่ได้แตะต้องไฟล์ของนิสิต�
 | 2 | ลูปใน `run_coding_agent_loop` | รัน tool และส่งผลลัพธ์กลับไป |
 | 3 | `edit_file_tool` | ทำให้ agent แก้ไขไฟล์ได้ |
 
-สิ่งที่ต้องส่งคือ `coding_agent_omp.py` และคำอธิบายใน `answer.md` โดยคะแนนจะพิจารณาจากคำอธิบาย (ดู[การให้คะแนน](#การให้คะแนน))
+จากนั้นนิสิตจะใช้ agent ของตัวเองสร้างเกมเล็ก ๆ ชื่อ `guess.py`
+
+สิ่งที่ต้องส่งคือ `coding_agent.py`, `guess.py` และคำอธิบายใน `answer.md` โดยคะแนนจะพิจารณาจากคำอธิบายและเกม (ดู[การให้คะแนน](#การให้คะแนน))
 
 ## ขั้นที่ 1: เตรียมเครื่องมือ
 
@@ -42,40 +44,115 @@ LLM ไม่ได้แตะต้องไฟล์ของนิสิต�
    cd ai4swcon-building-claude-code
    ```
 
-3. เนื่องจาก Claude Pro subscription ไม่รวมสิทธิ์การใช้งาน API นิสิตจึงใช้ Claude Model กับแบบฝึกหัดนี้ไม่ได้ นิสิตจะใช้บริการของ Gemini ที่จุฬาฯ จัดให้ ผ่าน Oh My Pi (OMP) แทน นิสิตไม่จำเป็นต้องสมัครสมาชิกบริการ AI ใด ๆ สำหรับแบบฝึกหัดนี้ เริ่มจากติดตั้ง OMP ซึ่งใช้ส่งข้อความไปยังโมเดล Gemini ที่นิสิตเลือก โดยทำตาม [คู่มือติดตั้ง OMP](https://docs.google.com/document/d/19zc8dmwwQxGrRPYbtlwZHOHY7vP_Bjqw_ArqzRI80i0/edit?usp=sharing) ให้อ่านภาพรวมก่อน แล้วทำตามแท็บ Mac หรือ Windows ให้ครบ (ให้นิสิตข้ามแบบฝึกหัดสร้างเกมไป)
+3. เลือกวิธีรัน LLM **1 วิธี** แล้วทำตามหัวข้อของวิธีนั้นด้านล่าง:
+
+   | ตัวเลือก | LLM ทำงานที่ไหน | สิ่งที่ต้องมี | ค่าใช้จ่าย |
+   |---|---|---|---|
+   | [A: OMP](#ตัวเลือก-a-omp-กับ-gemini-ของจุฬาฯ) (ค่าเริ่มต้น) | บริการ Gemini ของจุฬาฯ | เครือข่ายหรือ VPN ของจุฬาฯ | นิสิตใช้ฟรี |
+   | [B: OpenAI](#ตัวเลือก-b-openai-api-key) | เซิร์ฟเวอร์ของ OpenAI | OpenAI API key | จ่ายตามการใช้งาน |
+   | [C: Ollama](#ตัวเลือก-c-ollama-บนเครื่องของนิสิต) | คอมพิวเตอร์ของนิสิตเอง | พื้นที่ดิสก์ประมาณ 5 GB และหน่วยความจำ 8 GB ขึ้นไป | ฟรี |
+
+   ถ้าไม่แน่ใจ ให้เลือกตัวเลือก A ทั้งสามตัวเลือกใช้ TODO เดียวกัน และตัวเลือกไม่มีผลต่อคะแนน ส่วน Claude Pro subscription ไม่รวมสิทธิ์การใช้งาน API จึงใช้กับแล็บนี้ไม่ได้
+
+การตั้งค่าด้านล่างอยู่จนกว่าจะปิด terminal เท่านั้น **ต้องตั้งค่าใหม่ทุกครั้งที่เปิด terminal ใหม่**
+
+### ตัวเลือก A: OMP กับ Gemini ของจุฬาฯ
+
+ตัวเลือกนี้ไม่ต้องสมัครสมาชิกบริการ AI ใด ๆ OMP (Oh My Pi) จะส่งข้อความไปยังโมเดล Gemini ที่จุฬาฯ จัดให้
+
+1. ติดตั้ง OMP ตาม[คู่มือติดตั้ง OMP](https://docs.google.com/document/d/19zc8dmwwQxGrRPYbtlwZHOHY7vP_Bjqw_ArqzRI80i0/edit?usp=sharing) ให้อ่านภาพรวมก่อน แล้วทำตามแท็บ Mac หรือ Windows ให้ครบ (ให้นิสิตข้ามแบบฝึกหัดสร้างเกมไป)
 
    `AUTH_TOKEN` เป็นข้อมูลส่วนตัวของนิสิต ห้ามใส่ไว้ใน repository นี้
 
-4. การใช้โมเดล Gemini ของจุฬาฯ ผ่าน OMP ทำได้เฉพาะในเครือข่ายของจุฬาฯ เท่านั้น ดังนั้นให้เชื่อมต่อเครือข่ายหรือ VPN ของมหาวิทยาลัย ([https://www.it.chula.ac.th/service/cunet-vpn-service/](https://www.it.chula.ac.th/service/cunet-vpn-service/)) แล้วตรวจว่า OMP ติดต่อกับโมเดลได้:
+2. โมเดลนี้ใช้ได้เฉพาะในเครือข่ายของจุฬาฯ เท่านั้น ให้เชื่อมต่อเครือข่ายหรือ [VPN](https://www.it.chula.ac.th/service/cunet-vpn-service/) ของมหาวิทยาลัย แล้วตรวจว่า OMP ติดต่อกับโมเดลได้:
 
    ```
-   omp -p --model my-gateway/gemini-3.8-flash "Say hi"
+   omp -p --model gemini-4-argon "Say hi"
    ```
 
    ควรเห็นคำตอบสั้น ๆ ถ้าไม่เห็น ให้ดู[การแก้ปัญหา](#การแก้ปัญหา)
 
-5. เลือกโมเดลสำหรับแล็บนี้ **ต้องทำข้อนี้ใหม่ทุกครั้งที่เปิด terminal ใหม่**
+3. เลือกผู้ให้บริการและโมเดล
 
    Mac:
 
    ```
-   export OMP_MODEL="my-gateway/gemini-3.8-flash"
+   export LLM_PROVIDER="omp"
+   export OMP_MODEL="gemini-4-argon"
    ```
 
    Windows:
 
    ```
-   $env:OMP_MODEL = "my-gateway/gemini-3.8-flash"
+   $env:LLM_PROVIDER = "omp"
+   $env:OMP_MODEL = "gemini-4-argon"
    ```
+
+### ตัวเลือก B: OpenAI API key
+
+API คิดเงินแยกจาก ChatGPT การสมัครสมาชิก ChatGPT ไม่รวมสิทธิ์การใช้งาน API
+
+1. สร้าง key ที่[หน้า API keys](https://platform.openai.com/api-keys) บัญชีของนิสิตต้องมีเครดิตสำหรับ API
+
+   API key เป็นข้อมูลส่วนตัว ใครที่มี key นี้ก็ใช้เงินของนิสิตได้ ห้ามใส่ไว้ในโค้ดหรือใน repository นี้
+
+2. เลือกผู้ให้บริการและตั้งค่า key
+
+   Mac:
+
+   ```
+   export LLM_PROVIDER="openai"
+   export OPENAI_API_KEY="YOUR_KEY"
+   ```
+
+   Windows:
+
+   ```
+   $env:LLM_PROVIDER = "openai"
+   $env:OPENAI_API_KEY = "YOUR_KEY"
+   ```
+
+แล็บนี้ใช้ `gpt-6-luna` ซึ่งเป็นโมเดลราคาถูก ถ้าต้องการใช้[โมเดลอื่น](https://developers.openai.com/api/docs/models) ให้ตั้งค่า `OPENAI_MODEL` ด้วยวิธีเดียวกัน
+
+### ตัวเลือก C: Ollama บนเครื่องของนิสิต
+
+Ollama รัน LLM บนคอมพิวเตอร์ของนิสิตเอง เมื่อดาวน์โหลดเสร็จแล้วจะใช้งานได้โดยไม่ต้องต่ออินเทอร์เน็ต โมเดลขนาดเล็กที่รันบนเครื่องทำงานช้ากว่าและผิดพลาดบ่อยกว่าโมเดลในตัวเลือก A และ B
+
+1. ติดตั้ง [Ollama](https://ollama.com/download) แล้วเปิดโปรแกรม ต้องเปิด Ollama ไว้ตลอดเวลาที่ใช้ agent
+
+2. ดาวน์โหลดโมเดล (4.7 GB) แล้วตรวจว่าใช้งานได้:
+
+   ```
+   ollama pull qwen2.5-coder:7b
+   ollama run qwen2.5-coder:7b "Say hi"
+   ```
+
+3. เลือกผู้ให้บริการและโมเดล
+
+   Mac:
+
+   ```
+   export LLM_PROVIDER="ollama"
+   export OLLAMA_MODEL="qwen2.5-coder:7b"
+   ```
+
+   Windows:
+
+   ```
+   $env:LLM_PROVIDER = "ollama"
+   $env:OLLAMA_MODEL = "qwen2.5-coder:7b"
+   ```
+
+ถ้าเครื่องทำงานช้าเกินไป ให้ลอง `qwen2.5-coder:3b` (1.9 GB) ซึ่งแม่นยำน้อยกว่า
 
 ## ขั้นที่ 2: หาคำสั่งเรียก tool (TODO 1)
 
-เปิด `coding_agent_omp.py` แล้วอ่านตั้งแต่ต้นจนจบ จากนั้นเขียน `extract_tool_invocations` ให้เสร็จ แต่ละ TODO มีคำใบ้ทีละขั้นอยู่ในโค้ด (เป็นภาษาอังกฤษ)
+เปิด `coding_agent.py` แล้วอ่านตั้งแต่ต้นจนจบ จากนั้นเขียน `extract_tool_invocations` ให้เสร็จ แต่ละ TODO มีคำใบ้ทีละขั้นอยู่ในโค้ด (เป็นภาษาอังกฤษ)
 
 เมื่อต้องการตรวจงาน ให้เปิด `python3` ในโฟลเดอร์ของ repository แล้วพิมพ์:
 
 ```python
-from coding_agent_omp import extract_tool_invocations
+from coding_agent import extract_tool_invocations
 extract_tool_invocations('tool: read_file({"filename": "hello.py"})')
 extract_tool_invocations('Hello!')
 extract_tool_invocations('tool: read_file(oops')
@@ -115,12 +192,12 @@ extract_tool_invocations('tool: read_file(oops')
 3. เปิด agent จากโฟลเดอร์ `practice`:
 
    ```
-   python3 ../coding_agent_omp.py
+   python3 ../coding_agent.py
    ```
 
 4. เมื่อเห็น `You:` ให้ถามว่า `What is in hello.py?`
 
-Agent ควรเรียก `read_file` แล้วจึงตอบ กด Ctrl+C ตอนที่เห็น `You:` เพื่อออกจากโปรแกรม
+Agent ควรเรียก `read_file` แล้วจึงตอบ ถ้าเกิด error ก่อนที่ agent จะตอบ ให้ตรวจการตั้งค่าในขั้นที่ 1 กด Ctrl+C ตอนที่เห็น `You:` เพื่อออกจากโปรแกรม
 
 ## ขั้นที่ 4: ให้ agent แก้ไขไฟล์ (TODO 3)
 
@@ -131,35 +208,115 @@ Agent ควรเรียก `read_file` แล้วจึงตอบ กด
 
 นิสิตสร้าง coding agent ที่ใช้งานได้จริงสำเร็จแล้ว
 
-## ขั้นที่ 5: ส่งงาน
+## ขั้นที่ 5: สร้างเกมด้วย agent ของนิสิต
 
-1. เขียน `answer.md` ให้ครบ โดยอธิบายด้วยคำพูดของตัวเองว่า Claude Code ฉบับของนิสิตทำงานอย่างไร เขียนเพียงย่อหน้าเดียวก็พอ ถ้าอธิบายละเอียด และบอกด้วยว่าใช้ตัวช่วยอะไรบ้าง
-2. กลับไปที่โฟลเดอร์ของ repository ด้วยคำสั่ง `cd ..` จากนั้น commit และ push:
+ถึงเวลาใช้ agent ที่นิสิตสร้างขึ้นมาเขียนโปรแกรมใหม่ นั่นคือเกมทายตัวเลข
+
+1. เปิด agent ใหม่จากโฟลเดอร์ `practice`
+2. คัดลอก prompt นี้ไปวางเมื่อเห็น `You:`
 
    ```
-   git add coding_agent_omp.py answer.md
+   I want to create a game. It's a number guessing game. A number between 1 and 100 is randomly chosen. Then, let the user guess. After each guess, the program tells the user whether the guess is correct (stop), too low (continue), or too high (continue). Show me the plan to write this program in Python.
+   ```
+
+3. อ่านแผนที่ agent เสนอ ถ้าต้องการให้ต่างจากนี้ ให้บอก agent ว่าต้องแก้อะไร การขอดูแผนก่อนช่วยให้เห็นข้อผิดพลาดก่อนที่จะเริ่มเขียนโค้ด
+4. เมื่อพอใจกับแผนแล้ว ให้สั่ง agent เขียนโปรแกรม:
+
+   ```
+   The plan looks good. Write the program in guess.py
+   ```
+
+   Agent ควรเรียก `edit_file` เพื่อสร้างไฟล์ `guess.py` ถ้า agent แค่แสดงโค้ดให้ดู ให้สั่งให้บันทึกโค้ดลงใน `guess.py`
+
+5. Agent ของนิสิตไม่มี tool สำหรับรันโปรแกรม นิสิตจึงต้องทดสอบเกมเอง กด Ctrl+C เพื่อออกจาก agent แล้วลองเล่น:
+
+   ```
+   python3 guess.py
+   ```
+
+   ตรวจว่าเกมบอกเมื่อทายต่ำไปหรือสูงไป และหยุดเมื่อทายถูก
+
+6. ถ้ามีอะไรผิด ให้เปิด agent ใหม่ สั่งให้อ่าน `guess.py` แล้วอธิบายปัญหาที่พบ
+
+นิสิตจะส่งเกมนี้หลังจากเพิ่มความสามารถอีกหนึ่งอย่างในขั้นที่ 6
+
+## ขั้นที่ 6: เพิ่มความสามารถด้วย agent ของนิสิต
+
+โปรเจกต์จริงมักต้องแก้ไขต่อหลังจากเวอร์ชันแรก ให้ใช้ agent เพิ่มความสามารถให้เกม โดยให้เกมถามชื่อผู้เล่นและแสดงชื่อนั้น
+
+1. เปิด agent ใหม่จากโฟลเดอร์ `practice` Agent จำสิ่งที่คุยกันในครั้งก่อนไม่ได้ จึงต้องบอกใน prompt ว่าให้อ่านไฟล์ใด
+2. วาง prompt นี้เมื่อเห็น `You:`
+
+   ```
+   Read guess.py. Then change it to ask for the player's name at the start, and show the name in the message when the player wins.
+   ```
+
+   Agent ควรเรียก `read_file` ก่อน แล้วจึงเรียก `edit_file` เพื่อแก้เฉพาะส่วนที่จำเป็น
+
+3. กด Ctrl+C เพื่อออกจาก agent แล้วเล่นเกมอีกครั้ง:
+
+   ```
+   python3 guess.py
+   ```
+
+   ตรวจว่าเกมถามชื่อ แสดงชื่อเมื่อทายถูก และส่วนอื่นยังทำงานเหมือนเดิม
+
+4. ถ้ามีอะไรผิด ให้เปิด agent ใหม่แล้วสั่งให้แก้ปัญหานั้น
+
+ก่อนส่งงาน ให้ตรวจเกมตามรายการใน[การให้คะแนน](#การให้คะแนน)
+
+## ขั้นที่ 7: ส่งงาน
+
+1. เขียน `answer.md` ให้ครบ โดยอธิบายด้วยคำพูดของตัวเองว่า Claude Code ฉบับของนิสิตทำงานอย่างไร เขียนเพียงย่อหน้าเดียวก็พอ ถ้าอธิบายละเอียด และบอกด้วยว่าใช้ตัวช่วยอะไรบ้าง
+2. กลับไปที่โฟลเดอร์ของ repository แล้วคัดลอกเกมมาไว้ที่นี่ Git ไม่นำโฟลเดอร์ `practice` ขึ้นไปด้วย ถ้าทิ้งเกมไว้ในนั้นจะถือว่าไม่ได้ส่ง:
+
+   ```
+   cd ..
+   cp practice/guess.py guess.py
+   ```
+
+   ถ้าแก้เกมภายหลัง ให้คัดลอกใหม่อีกครั้ง
+
+3. Commit และ push:
+
+   ```
+   git add coding_agent.py guess.py answer.md
    git commit -m "Complete the lab"
    git push
    ```
 
-3. เปิด fork ของนิสิตบน GitHub แล้วตรวจว่ามีโค้ดและคำตอบอยู่ครบ
-4. ส่ง URL ของ fork ของนิสิตใน MyCourseVille ซึ่งมีหน้าตาแบบนี้ `https://github.com/YOUR_USERNAME/ai4swcon-building-claude-code`
+4. เปิด fork ของนิสิตบน GitHub แล้วตรวจว่ามี `coding_agent.py`, `guess.py` และ `answer.md` อยู่ครบ
+5. ส่ง URL ของ fork ของนิสิตใน MyCourseVille ซึ่งมีหน้าตาแบบนี้ `https://github.com/YOUR_USERNAME/ai4swcon-building-claude-code`
 
 ## การให้คะแนน
 
-แล็บนี้มีคะแนนเต็ม 10 คะแนน โดยพิจารณาจากคุณภาพของคำตอบใน `answer.md`
+แล็บนี้มีคะแนนเต็ม 10 คะแนน แบ่งเป็นคำตอบ 5 คะแนน และเกม 5 คะแนน
 
-| คำตอบของนิสิต | คะแนน |
+| คำตอบใน `answer.md` | คะแนน |
 |---|---:|
-| ดีและละเอียด | 10 |
-| สั้น ไม่มีคำอธิบายโดยละเอียด | 5 |
+| ดีและละเอียด | 5 |
+| สั้น ไม่มีคำอธิบายโดยละเอียด | 2.5 |
 | ไม่มีคำตอบ | 0 |
+
+| เกมใน `guess.py` | คะแนน |
+|---|---:|
+| ทำงานได้และทำครบทุกข้อในรายการด้านล่าง | 5 |
+| รันได้ แต่มีบางข้อในรายการขาดหายหรือไม่ถูกต้อง | 2.5 |
+| ไม่มีไฟล์ หรือรันไม่ได้ | 0 |
+
+เกมต้องรันได้ด้วยคำสั่ง `python3 guess.py` และทำสิ่งต่อไปนี้ครบทุกข้อ:
+
+- ถามชื่อผู้เล่นตอนเริ่มเกม
+- สุ่มตัวเลขระหว่าง 1 ถึง 100
+- ให้ผู้เล่นทาย และบอกทุกครั้งว่าทายต่ำไป สูงไป หรือถูกต้อง
+- ให้ทายต่อเมื่อทายผิด และหยุดเมื่อทายถูก
+- แสดงชื่อผู้เล่นเมื่อผู้เล่นชนะ
 
 ## ถ้าติดปัญหา
 
 ลองทำแต่ละ TODO ด้วยตัวเองก่อน อ่านคำใบ้อีกครั้ง พิมพ์ค่าของตัวแปรออกมาดู และถามผู้สอนหรือเพื่อนเรื่องแนวคิดทั่วไปได้
 
-ถ้าไปต่อไม่ได้จริง ๆ ให้ดู[เฉลย](solution/coding_agent_omp.py) ตามวิธีนี้:
+ถ้าไปต่อไม่ได้จริง ๆ ให้ดู[เฉลย](solution/coding_agent.py) ตามวิธีนี้:
 
 1. ดูเฉพาะ TODO ที่ติดอยู่
 2. ปิดไฟล์ แล้วเขียนโค้ดด้วยตัวเอง
@@ -174,6 +331,14 @@ Agent ควรเรียก `read_file` แล้วจึงตอบ กด
 |---|---|
 | `OMP error 502` และมี `403` ในข้อความ | เชื่อมต่อเครือข่ายหรือ VPN ของมหาวิทยาลัย แล้วลองใหม่ |
 | หาคำสั่ง `omp` ไม่พบ | เปิด terminal ใหม่ ถ้ายังไม่ได้ ให้ทำขั้นตอนการติดตั้งในคู่มือติดตั้ง OMP อีกครั้ง |
+| `Unknown LLM_PROVIDER` | ตั้งค่า `LLM_PROVIDER` เป็น `omp`, `openai` หรือ `ollama` |
+| Agent ใช้ LLM ผิดตัว | อาจเป็นเพราะเปิด terminal ใหม่ ให้ตั้งค่าตัวแปรในขั้นที่ 1 อีกครั้ง |
+| `OPENAI_API_KEY is not set` หรือ `openai error 401` | ตั้งค่า `OPENAI_API_KEY` อีกครั้ง และตรวจว่าคัดลอก key มาครบ |
+| `openai error 429` | บัญชีไม่มีเครดิตสำหรับ API หรือส่งคำขอมากเกินไป อ่านข้อความ error แล้วตรวจเครดิตหรือรอสักครู่ |
+| Mac: `CERTIFICATE_VERIFY_FAILED` | เปิดโฟลเดอร์ Python ใน Applications แล้วรัน `Install Certificates.command` |
+| `Cannot connect to http://localhost:11434` | Ollama ไม่ได้ทำงานอยู่ ให้เปิดโปรแกรม Ollama แล้วลองใหม่ |
+| `ollama error 404` | ดาวน์โหลดโมเดลด้วย `ollama pull` และตรวจว่า `OLLAMA_MODEL` เป็นชื่อเดียวกัน |
+| Ollama: agent ตอบโดยไม่ใช้ tool | โมเดลขนาดเล็กไม่ได้ทำตามรูปแบบทุกครั้ง ให้ถามใหม่ เปิด agent ใหม่ หรือใช้โมเดลที่ใหญ่ขึ้น |
 | `NotImplementedError: TODO ...` | โปรแกรมทำงานมาถึงส่วนที่นิสิตยังไม่ได้เขียน |
 | Windows: หาคำสั่ง `python` ไม่พบ หรือเปิด Microsoft Store ขึ้นมา | ติดตั้ง Python จาก [python.org](https://www.python.org/downloads/) โดยเลือก "Add python.exe to PATH" แล้วเปิดหน้าต่าง PowerShell ใหม่ |
 | Windows: เกิด `UnicodeDecodeError` เมื่อ agent อ่าน `hello.py` | ไฟล์ถูกบันทึกด้วย encoding ที่ไม่ถูกต้อง ให้สร้างไฟล์ใหม่ด้วยคำสั่ง `Set-Content` ในขั้นที่ 3 |
