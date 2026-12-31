@@ -13,7 +13,7 @@ Coding agent ประกอบด้วย LLM เครื่องมือ (
 
 LLM ไม่ได้แตะต้องไฟล์ของนิสิตโดยตรง มีแต่โค้ดของนิสิตเท่านั้นที่ทำ
 
-โปรแกรมส่วนใหญ่เขียนไว้ให้แล้ว นิสิตต้องเติม 3 ส่วนใน `coding_agent_omp.py`:
+โปรแกรมส่วนใหญ่เขียนไว้ให้แล้ว นิสิตต้องเติม 3 ส่วนใน `coding_agent.py`:
 
 | TODO | ส่วนที่ต้องเขียน | หน้าที่ |
 |---|---|---|
@@ -21,7 +21,7 @@ LLM ไม่ได้แตะต้องไฟล์ของนิสิต�
 | 2 | ลูปใน `run_coding_agent_loop` | รัน tool และส่งผลลัพธ์กลับไป |
 | 3 | `edit_file_tool` | ทำให้ agent แก้ไขไฟล์ได้ |
 
-สิ่งที่ต้องส่งคือ `coding_agent_omp.py` และคำอธิบายใน `answer.md` โดยคะแนนจะพิจารณาจากคำอธิบาย (ดู[การให้คะแนน](#การให้คะแนน))
+สิ่งที่ต้องส่งคือ `coding_agent.py` และคำอธิบายใน `answer.md` โดยคะแนนจะพิจารณาจากคำอธิบาย (ดู[การให้คะแนน](#การให้คะแนน))
 
 ## ขั้นที่ 1: เตรียมเครื่องมือ
 
@@ -42,11 +42,27 @@ LLM ไม่ได้แตะต้องไฟล์ของนิสิต�
    cd ai4swcon-building-claude-code
    ```
 
-3. เนื่องจาก Claude Pro subscription ไม่รวมสิทธิ์การใช้งาน API นิสิตจึงใช้ Claude Model กับแบบฝึกหัดนี้ไม่ได้ นิสิตจะใช้บริการของ Gemini ที่จุฬาฯ จัดให้ ผ่าน Oh My Pi (OMP) แทน นิสิตไม่จำเป็นต้องสมัครสมาชิกบริการ AI ใด ๆ สำหรับแบบฝึกหัดนี้ เริ่มจากติดตั้ง OMP ซึ่งใช้ส่งข้อความไปยังโมเดล Gemini ที่นิสิตเลือก โดยทำตาม [คู่มือติดตั้ง OMP](https://docs.google.com/document/d/19zc8dmwwQxGrRPYbtlwZHOHY7vP_Bjqw_ArqzRI80i0/edit?usp=sharing) ให้อ่านภาพรวมก่อน แล้วทำตามแท็บ Mac หรือ Windows ให้ครบ (ให้นิสิตข้ามแบบฝึกหัดสร้างเกมไป)
+3. เลือกวิธีรัน LLM **1 วิธี** แล้วทำตามหัวข้อของวิธีนั้นด้านล่าง:
+
+   | ตัวเลือก | LLM ทำงานที่ไหน | สิ่งที่ต้องมี | ค่าใช้จ่าย |
+   |---|---|---|---|
+   | [A: OMP](#ตัวเลือก-a-omp-กับ-gemini-ของจุฬาฯ) (ค่าเริ่มต้น) | บริการ Gemini ของจุฬาฯ | เครือข่ายหรือ VPN ของจุฬาฯ | นิสิตใช้ฟรี |
+   | [B: OpenAI](#ตัวเลือก-b-openai-api-key) | เซิร์ฟเวอร์ของ OpenAI | OpenAI API key | จ่ายตามการใช้งาน |
+   | [C: Ollama](#ตัวเลือก-c-ollama-บนเครื่องของนิสิต) | คอมพิวเตอร์ของนิสิตเอง | พื้นที่ดิสก์ประมาณ 5 GB และหน่วยความจำ 8 GB ขึ้นไป | ฟรี |
+
+   ถ้าไม่แน่ใจ ให้เลือกตัวเลือก A ทั้งสามตัวเลือกใช้ TODO เดียวกัน และตัวเลือกไม่มีผลต่อคะแนน ส่วน Claude Pro subscription ไม่รวมสิทธิ์การใช้งาน API จึงใช้กับแล็บนี้ไม่ได้
+
+การตั้งค่าด้านล่างอยู่จนกว่าจะปิด terminal เท่านั้น **ต้องตั้งค่าใหม่ทุกครั้งที่เปิด terminal ใหม่**
+
+### ตัวเลือก A: OMP กับ Gemini ของจุฬาฯ
+
+ตัวเลือกนี้ไม่ต้องสมัครสมาชิกบริการ AI ใด ๆ OMP (Oh My Pi) จะส่งข้อความไปยังโมเดล Gemini ที่จุฬาฯ จัดให้
+
+1. ติดตั้ง OMP ตาม[คู่มือติดตั้ง OMP](https://docs.google.com/document/d/19zc8dmwwQxGrRPYbtlwZHOHY7vP_Bjqw_ArqzRI80i0/edit?usp=sharing) ให้อ่านภาพรวมก่อน แล้วทำตามแท็บ Mac หรือ Windows ให้ครบ (ให้นิสิตข้ามแบบฝึกหัดสร้างเกมไป)
 
    `AUTH_TOKEN` เป็นข้อมูลส่วนตัวของนิสิต ห้ามใส่ไว้ใน repository นี้
 
-4. การใช้โมเดล Gemini ของจุฬาฯ ผ่าน OMP ทำได้เฉพาะในเครือข่ายของจุฬาฯ เท่านั้น ดังนั้นให้เชื่อมต่อเครือข่ายหรือ VPN ของมหาวิทยาลัย ([https://www.it.chula.ac.th/service/cunet-vpn-service/](https://www.it.chula.ac.th/service/cunet-vpn-service/)) แล้วตรวจว่า OMP ติดต่อกับโมเดลได้:
+2. โมเดลนี้ใช้ได้เฉพาะในเครือข่ายของจุฬาฯ เท่านั้น ให้เชื่อมต่อเครือข่ายหรือ [VPN](https://www.it.chula.ac.th/service/cunet-vpn-service/) ของมหาวิทยาลัย แล้วตรวจว่า OMP ติดต่อกับโมเดลได้:
 
    ```
    omp -p --model my-gateway/gemini-3.8-flash "Say hi"
@@ -54,28 +70,87 @@ LLM ไม่ได้แตะต้องไฟล์ของนิสิต�
 
    ควรเห็นคำตอบสั้น ๆ ถ้าไม่เห็น ให้ดู[การแก้ปัญหา](#การแก้ปัญหา)
 
-5. เลือกโมเดลสำหรับแล็บนี้ **ต้องทำข้อนี้ใหม่ทุกครั้งที่เปิด terminal ใหม่**
+3. เลือกผู้ให้บริการและโมเดล
 
    Mac:
 
    ```
+   export LLM_PROVIDER="omp"
    export OMP_MODEL="my-gateway/gemini-3.8-flash"
    ```
 
    Windows:
 
    ```
+   $env:LLM_PROVIDER = "omp"
    $env:OMP_MODEL = "my-gateway/gemini-3.8-flash"
    ```
 
+### ตัวเลือก B: OpenAI API key
+
+API คิดเงินแยกจาก ChatGPT การสมัครสมาชิก ChatGPT ไม่รวมสิทธิ์การใช้งาน API
+
+1. สร้าง key ที่[หน้า API keys](https://platform.openai.com/api-keys) บัญชีของนิสิตต้องมีเครดิตสำหรับ API
+
+   API key เป็นข้อมูลส่วนตัว ใครที่มี key นี้ก็ใช้เงินของนิสิตได้ ห้ามใส่ไว้ในโค้ดหรือใน repository นี้
+
+2. เลือกผู้ให้บริการและตั้งค่า key
+
+   Mac:
+
+   ```
+   export LLM_PROVIDER="openai"
+   export OPENAI_API_KEY="YOUR_KEY"
+   ```
+
+   Windows:
+
+   ```
+   $env:LLM_PROVIDER = "openai"
+   $env:OPENAI_API_KEY = "YOUR_KEY"
+   ```
+
+แล็บนี้ใช้ `gpt-6-luna` ซึ่งเป็นโมเดลราคาถูก ถ้าต้องการใช้[โมเดลอื่น](https://developers.openai.com/api/docs/models) ให้ตั้งค่า `OPENAI_MODEL` ด้วยวิธีเดียวกัน
+
+### ตัวเลือก C: Ollama บนเครื่องของนิสิต
+
+Ollama รัน LLM บนคอมพิวเตอร์ของนิสิตเอง เมื่อดาวน์โหลดเสร็จแล้วจะใช้งานได้โดยไม่ต้องต่ออินเทอร์เน็ต โมเดลขนาดเล็กที่รันบนเครื่องทำงานช้ากว่าและผิดพลาดบ่อยกว่าโมเดลในตัวเลือก A และ B
+
+1. ติดตั้ง [Ollama](https://ollama.com/download) แล้วเปิดโปรแกรม ต้องเปิด Ollama ไว้ตลอดเวลาที่ใช้ agent
+
+2. ดาวน์โหลดโมเดล (4.7 GB) แล้วตรวจว่าใช้งานได้:
+
+   ```
+   ollama pull qwen2.5-coder:7b
+   ollama run qwen2.5-coder:7b "Say hi"
+   ```
+
+3. เลือกผู้ให้บริการและโมเดล
+
+   Mac:
+
+   ```
+   export LLM_PROVIDER="ollama"
+   export OLLAMA_MODEL="qwen2.5-coder:7b"
+   ```
+
+   Windows:
+
+   ```
+   $env:LLM_PROVIDER = "ollama"
+   $env:OLLAMA_MODEL = "qwen2.5-coder:7b"
+   ```
+
+ถ้าเครื่องทำงานช้าเกินไป ให้ลอง `qwen2.5-coder:3b` (1.9 GB) ซึ่งแม่นยำน้อยกว่า
+
 ## ขั้นที่ 2: หาคำสั่งเรียก tool (TODO 1)
 
-เปิด `coding_agent_omp.py` แล้วอ่านตั้งแต่ต้นจนจบ จากนั้นเขียน `extract_tool_invocations` ให้เสร็จ แต่ละ TODO มีคำใบ้ทีละขั้นอยู่ในโค้ด (เป็นภาษาอังกฤษ)
+เปิด `coding_agent.py` แล้วอ่านตั้งแต่ต้นจนจบ จากนั้นเขียน `extract_tool_invocations` ให้เสร็จ แต่ละ TODO มีคำใบ้ทีละขั้นอยู่ในโค้ด (เป็นภาษาอังกฤษ)
 
 เมื่อต้องการตรวจงาน ให้เปิด `python3` ในโฟลเดอร์ของ repository แล้วพิมพ์:
 
 ```python
-from coding_agent_omp import extract_tool_invocations
+from coding_agent import extract_tool_invocations
 extract_tool_invocations('tool: read_file({"filename": "hello.py"})')
 extract_tool_invocations('Hello!')
 extract_tool_invocations('tool: read_file(oops')
@@ -115,12 +190,12 @@ extract_tool_invocations('tool: read_file(oops')
 3. เปิด agent จากโฟลเดอร์ `practice`:
 
    ```
-   python3 ../coding_agent_omp.py
+   python3 ../coding_agent.py
    ```
 
 4. เมื่อเห็น `You:` ให้ถามว่า `What is in hello.py?`
 
-Agent ควรเรียก `read_file` แล้วจึงตอบ กด Ctrl+C ตอนที่เห็น `You:` เพื่อออกจากโปรแกรม
+Agent ควรเรียก `read_file` แล้วจึงตอบ ถ้าเกิด error ก่อนที่ agent จะตอบ ให้ตรวจการตั้งค่าในขั้นที่ 1 กด Ctrl+C ตอนที่เห็น `You:` เพื่อออกจากโปรแกรม
 
 ## ขั้นที่ 4: ให้ agent แก้ไขไฟล์ (TODO 3)
 
@@ -137,7 +212,7 @@ Agent ควรเรียก `read_file` แล้วจึงตอบ กด
 2. กลับไปที่โฟลเดอร์ของ repository ด้วยคำสั่ง `cd ..` จากนั้น commit และ push:
 
    ```
-   git add coding_agent_omp.py answer.md
+   git add coding_agent.py answer.md
    git commit -m "Complete the lab"
    git push
    ```
@@ -159,7 +234,7 @@ Agent ควรเรียก `read_file` แล้วจึงตอบ กด
 
 ลองทำแต่ละ TODO ด้วยตัวเองก่อน อ่านคำใบ้อีกครั้ง พิมพ์ค่าของตัวแปรออกมาดู และถามผู้สอนหรือเพื่อนเรื่องแนวคิดทั่วไปได้
 
-ถ้าไปต่อไม่ได้จริง ๆ ให้ดู[เฉลย](solution/coding_agent_omp.py) ตามวิธีนี้:
+ถ้าไปต่อไม่ได้จริง ๆ ให้ดู[เฉลย](solution/coding_agent.py) ตามวิธีนี้:
 
 1. ดูเฉพาะ TODO ที่ติดอยู่
 2. ปิดไฟล์ แล้วเขียนโค้ดด้วยตัวเอง
@@ -174,6 +249,14 @@ Agent ควรเรียก `read_file` แล้วจึงตอบ กด
 |---|---|
 | `OMP error 502` และมี `403` ในข้อความ | เชื่อมต่อเครือข่ายหรือ VPN ของมหาวิทยาลัย แล้วลองใหม่ |
 | หาคำสั่ง `omp` ไม่พบ | เปิด terminal ใหม่ ถ้ายังไม่ได้ ให้ทำขั้นตอนการติดตั้งในคู่มือติดตั้ง OMP อีกครั้ง |
+| `Unknown LLM_PROVIDER` | ตั้งค่า `LLM_PROVIDER` เป็น `omp`, `openai` หรือ `ollama` |
+| Agent ใช้ LLM ผิดตัว | อาจเป็นเพราะเปิด terminal ใหม่ ให้ตั้งค่าตัวแปรในขั้นที่ 1 อีกครั้ง |
+| `OPENAI_API_KEY is not set` หรือ `openai error 401` | ตั้งค่า `OPENAI_API_KEY` อีกครั้ง และตรวจว่าคัดลอก key มาครบ |
+| `openai error 429` | บัญชีไม่มีเครดิตสำหรับ API หรือส่งคำขอมากเกินไป อ่านข้อความ error แล้วตรวจเครดิตหรือรอสักครู่ |
+| Mac: `CERTIFICATE_VERIFY_FAILED` | เปิดโฟลเดอร์ Python ใน Applications แล้วรัน `Install Certificates.command` |
+| `Cannot connect to http://localhost:11434` | Ollama ไม่ได้ทำงานอยู่ ให้เปิดโปรแกรม Ollama แล้วลองใหม่ |
+| `ollama error 404` | ดาวน์โหลดโมเดลด้วย `ollama pull` และตรวจว่า `OLLAMA_MODEL` เป็นชื่อเดียวกัน |
+| Ollama: agent ตอบโดยไม่ใช้ tool | โมเดลขนาดเล็กไม่ได้ทำตามรูปแบบทุกครั้ง ให้ถามใหม่ เปิด agent ใหม่ หรือใช้โมเดลที่ใหญ่ขึ้น |
 | `NotImplementedError: TODO ...` | โปรแกรมทำงานมาถึงส่วนที่นิสิตยังไม่ได้เขียน |
 | Windows: หาคำสั่ง `python` ไม่พบ หรือเปิด Microsoft Store ขึ้นมา | ติดตั้ง Python จาก [python.org](https://www.python.org/downloads/) โดยเลือก "Add python.exe to PATH" แล้วเปิดหน้าต่าง PowerShell ใหม่ |
 | Windows: เกิด `UnicodeDecodeError` เมื่อ agent อ่าน `hello.py` | ไฟล์ถูกบันทึกด้วย encoding ที่ไม่ถูกต้อง ให้สร้างไฟล์ใหม่ด้วยคำสั่ง `Set-Content` ในขั้นที่ 3 |

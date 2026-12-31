@@ -2,10 +2,25 @@ import inspect
 import json
 import os
 import subprocess
+import urllib.error
+import urllib.request
 from typing import List, Dict, Any, Tuple
 from pathlib import Path
 
+# Which LLM to use: "omp", "openai" or "ollama". See Step 1 in README.md.
+LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "omp")
+
+# Settings for each provider. Change them with environment variables.
 OMP_MODEL = os.environ.get("OMP_MODEL", "@default")
+
+# Never write your API key in this file. Set it in the terminal instead.
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-6-luna")
+OPENAI_URL = "https://api.openai.com/v1/chat/completions"
+
+OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5-coder:7b")
+OLLAMA_URL = "http://localhost:11434/api/chat"
+OLLAMA_CONTEXT_LENGTH = 8192  # Tokens the model can see. More needs more memory.
 
 SYSTEM_PROMPT = """
 You are a helpful coding assistant whose goal is to help complete coding tasks. 
@@ -133,7 +148,7 @@ def extract_tool_invocations(text: str) -> List[Tuple[str, Dict[str, Any]]]:
             continue
     return invocations
 
-def execute_llm_call(conversation: List[Dict[str, str]]) -> str:
+def call_omp(conversation: List[Dict[str, str]]) -> str:
     request = {
         "id": 1,
         "path": "/v1/chat/completions",
@@ -151,6 +166,60 @@ def execute_llm_call(conversation: List[Dict[str, str]]) -> str:
                 raise RuntimeError(f"OMP error {reply['status']}: {reply['body']}")
             return reply["body"]["choices"][0]["message"]["content"] or ""
     raise RuntimeError(f"No reply from OMP: {result.stderr}")
+
+def post_json(url: str, body: Dict[str, Any], headers: Dict[str, str]) -> Dict[str, Any]:
+    """Send body as JSON to url and return the JSON reply."""
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json", **headers},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=300) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        # The server answered with an error, such as a wrong key or model name.
+        details = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"{LLM_PROVIDER} error {e.code}: {details}") from None
+    except urllib.error.URLError as e:
+        raise RuntimeError(f"Cannot connect to {url}: {e.reason}") from None
+
+def call_openai(conversation: List[Dict[str, str]]) -> str:
+    if not OPENAI_API_KEY:
+        raise RuntimeError("OPENAI_API_KEY is not set. See Step 1 in README.md.")
+    reply = post_json(
+        OPENAI_URL,
+        {"model": OPENAI_MODEL, "messages": conversation},
+        {"Authorization": f"Bearer {OPENAI_API_KEY}"},
+    )
+    return reply["choices"][0]["message"]["content"] or ""
+
+def call_ollama(conversation: List[Dict[str, str]]) -> str:
+    reply = post_json(
+        OLLAMA_URL,
+        {
+            "model": OLLAMA_MODEL,
+            "messages": conversation,
+            "stream": False,
+            "options": {"num_ctx": OLLAMA_CONTEXT_LENGTH},
+        },
+        {},
+    )
+    return reply["message"]["content"] or ""
+
+LLM_PROVIDERS = {
+    "omp": call_omp,
+    "openai": call_openai,
+    "ollama": call_ollama
+}
+
+def execute_llm_call(conversation: List[Dict[str, str]]) -> str:
+    """Send the conversation to the chosen LLM and return its reply as text."""
+    if LLM_PROVIDER not in LLM_PROVIDERS:
+        raise RuntimeError(
+            f"Unknown LLM_PROVIDER '{LLM_PROVIDER}'. Use one of: {', '.join(LLM_PROVIDERS)}"
+        )
+    return LLM_PROVIDERS[LLM_PROVIDER](conversation)
 
 def run_coding_agent_loop():
     conversation = [{
